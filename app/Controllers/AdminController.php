@@ -8,7 +8,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use App\Libraries\CIAuth;
 use App\Models\User;
 use Config\Services;
-USE App\Libraries\Hash;
+use App\Libraries\Hash;
 use App\Models\Candidate;
 use App\Models\Results;
 use App\Models\Setting;
@@ -26,7 +26,7 @@ class AdminController extends BaseController
 
     public function __construct()
     {
-        require_once APPPATH.'ThirdParty/ssp.php';
+        require_once APPPATH . 'ThirdParty/ssp.php';
         $this->db = db_connect();
     }
 
@@ -58,7 +58,7 @@ class AdminController extends BaseController
         $validation = \Config\Services::validation();
         $user_id = CIAuth::id();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $this->validate([
                 'name' => [
                     'rules' => 'required',
@@ -76,18 +76,18 @@ class AdminController extends BaseController
                 ]
             ]);
 
-            if ( $validation->run() == FALSE ) {
+            if ($validation->run() == FALSE) {
                 $errors = $validation->getErrors();
                 return json_encode(['status' => 0, 'error' => $errors]);
             } else {
                 $user = new User();
-                $update = $user->where( 'id', $user_id)->set([
-                                        'name' => $request->getVar('name'),
-                                        'username' => $request->getVar('username'),
-                                        'bio' => $request->getVar('bio'),
-                                ])->update();
+                $update = $user->where('id', $user_id)->set([
+                    'name' => $request->getVar('name'),
+                    'username' => $request->getVar('username'),
+                    'bio' => $request->getVar('bio'),
+                ])->update();
 
-                if ( $update ) {
+                if ($update) {
                     $user_info = $user->find($user_id);
                     return json_encode(['status' => 1, 'user_info' => $user_info, 'msg' => 'Tus datos personales han sido actualizados.']);
                 } else {
@@ -112,10 +112,10 @@ class AdminController extends BaseController
         $new_filename = 'UIMG_' . $user_id . $file->getRandomName();
 
         // Image manipulation
-        $upload_image = \Config\Services::image()->withFile($file)->resize(450,450,true,'height')->save($path . $new_filename);
+        $upload_image = \Config\Services::image()->withFile($file)->resize(450, 450, true, 'height')->save($path . $new_filename);
 
-        if ( $upload_image ) {
-            if ( $old_picture != null && file_exists($path . $old_picture)) {
+        if ($upload_image) {
+            if ($old_picture != null && file_exists($path . $old_picture)) {
                 unlink($path . $old_picture);
             }
             $user->where('id', $user_info->id)->set(['picture' => $new_filename])->update();
@@ -129,7 +129,7 @@ class AdminController extends BaseController
     {
         $request = \Config\Services::request();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $validation = \Config\Services::validation();
             $user_id = CIAuth::id();
             $user = new User();
@@ -163,7 +163,7 @@ class AdminController extends BaseController
                 ]
             ]);
 
-            if ( $validation->run() == FALSE ) {
+            if ($validation->run() == FALSE) {
                 $errors = $validation->getErrors();
                 return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'error' => $errors]);
             } else {
@@ -175,10 +175,10 @@ class AdminController extends BaseController
                     'user' => $user_info,
                     'new_password' => $request->getVar('new_password')
                 );
-        
+
                 $view = \Config\Services::renderer();
                 $mail_body = $view->setVar('mail_data', $mail_data)->render('email-templates/password-changed-email-template');
-        
+
                 $mailConfig = array(
                     'mail_from_email' => env('EMAIL_FROM_ADDRESS'),
                     'mail_from_name' => env('EMAIL_FROM_NAME'),
@@ -206,7 +206,7 @@ class AdminController extends BaseController
     {
         $request = \Config\Services::request();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $validation = \Config\Services::validation();
 
             $this->validate([
@@ -225,26 +225,26 @@ class AdminController extends BaseController
                 ]
             ]);
 
-            if ( $validation->run() == FALSE ) {
+            if ($validation->run() == FALSE) {
                 $errors = $validation->getErrors();
                 return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'error' => $errors]);
             } else {
                 $settings = new Setting();
                 $setting_id = $settings->asObject()->first()->id;
                 $update = $settings->where('id', $setting_id)->set([
-                                'blog_title' => $request->getVar('blog_title'),
-                                'blog_email' => $request->getVar('blog_email'),
-                                'blog_phone' => $request->getVar('blog_phone'),
-                                'blog_meta_keywords' => $request->getVar('blog_meta_keywords'),
-                                'blog_meta_description' => $request->getVar('blog_meta_description')
-                            ])->update();
+                    'blog_title' => $request->getVar('blog_title'),
+                    'blog_email' => $request->getVar('blog_email'),
+                    'blog_phone' => $request->getVar('blog_phone'),
+                    'blog_meta_keywords' => $request->getVar('blog_meta_keywords'),
+                    'blog_meta_description' => $request->getVar('blog_meta_description')
+                ])->update();
 
-                if ( $update ) {
+                if ($update) {
                     return $this->response->setJSON(['status' => 1, 'token' => csrf_hash(), 'msg' => 'General settings have been updated successfully.']);
                 } else {
                     return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'msg' => 'Something went wrong.']);
-                } 
-            } 
+                }
+            }
         }
     }
 
@@ -252,7 +252,7 @@ class AdminController extends BaseController
     {
         $request = \Config\Services::request();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $settings = new Setting();
             $path = 'images/blog/';
             $file = $request->getFile('blog_logo');
@@ -260,30 +260,29 @@ class AdminController extends BaseController
             $old_blog_logo = $settings_data->blog_logo;
             $new_filename = 'TaxBlog_logo' . $file->getRandomName();
 
-            if ( $file->move($path, $new_filename) ) {
+            if ($file->move($path, $new_filename)) {
 
-                if ( $old_blog_logo != null && file_exists($path . $old_blog_logo) ) {
+                if ($old_blog_logo != null && file_exists($path . $old_blog_logo)) {
                     unlink($path . $old_blog_logo);
                 }
                 $update = $settings->where('id', $settings_data->id)->set(['blog_logo' => $new_filename])->update();
 
-                if ( $update ) {
+                if ($update) {
                     return $this->response->setJSON(['status' => 1, 'token' => csrf_hash(), 'msg' => 'Done! Tax Management logo has been successfully updated.']);
                 } else {
                     return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'msg' => 'Something went wrong on updating new logo info.']);
                 }
-                
             } else {
                 return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'msg' => 'Something went wrong on uploading new logo.']);
             }
-        } 
+        }
     }
 
     public function updateBlogFavicon()
     {
         $request = \Config\Services::request();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $settings = new Setting();
             $path = 'images/blog/';
             $file = $request->getFile('blog_favicon');
@@ -291,30 +290,29 @@ class AdminController extends BaseController
             $old_blog_favicon = $settings_data->blog_favicon;
             $new_filename = 'Tax_favicon_' . $file->getRandomName();
 
-            if ( $file->move($path, $new_filename) ) {
+            if ($file->move($path, $new_filename)) {
 
-                if ( $old_blog_favicon != null && file_exists($path . $old_blog_favicon) ) {
+                if ($old_blog_favicon != null && file_exists($path . $old_blog_favicon)) {
                     unlink($path . $old_blog_favicon);
                 }
                 $update = $settings->where('id', $settings_data->id)->set(['blog_favicon' => $new_filename])->update();
 
-                if ( $update ) {
+                if ($update) {
                     return $this->response->setJSON(['status' => 1, 'token' => csrf_hash(), 'msg' => 'Done! Tax Management favicon has been successfully updated.']);
                 } else {
                     return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'msg' => 'Something went wrong on updating new favicon file.']);
                 }
-                
             } else {
                 return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'msg' => 'Something went wrong on uploading new favicon file.']);
             }
-        } 
+        }
     }
 
     public function updateSocialMedia()
     {
         $request = \Config\Services::request();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $validation = \Config\Services::validation();
             $this->validate([
                 'facebook_url' => [
@@ -355,26 +353,26 @@ class AdminController extends BaseController
                 ],
             ]);
 
-            if ( $validation->run() == FALSE ) {
+            if ($validation->run() == FALSE) {
                 $errors = $validation->getErrors();
                 return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'error' => $errors]);
             } else {
                 $social_media = new SocialMedia();
                 $social_media_id = $social_media->asObject()->first()->id;
                 $update = $social_media->where('id', $social_media_id)->set([
-                                'facebook_url' => $request->getVar('facebook_url'),
-                                'twitter_url' => $request->getVar('twitter_url'),
-                                'instagram_url' => $request->getVar('instagram_url'),
-                                'youtube_url' => $request->getVar('youtube_url'),
-                                'github_url' => $request->getVar('github_url'),
-                                'linkedin_url' => $request->getVar('linkedin_url'),
-                            ])->update();
+                    'facebook_url' => $request->getVar('facebook_url'),
+                    'twitter_url' => $request->getVar('twitter_url'),
+                    'instagram_url' => $request->getVar('instagram_url'),
+                    'youtube_url' => $request->getVar('youtube_url'),
+                    'github_url' => $request->getVar('github_url'),
+                    'linkedin_url' => $request->getVar('linkedin_url'),
+                ])->update();
 
-                if ( $update ) {
+                if ($update) {
                     return $this->response->setJSON(['status' => 1, 'token' => csrf_hash(), 'msg' => 'Done! Tax Management social media has been successfully updated.']);
                 } else {
                     return $this->response->setJSON(['status' => 0, 'token' => csrf_hash(), 'msg' => 'Something went wrong on updating social media.']);
-                }    
+                }
             }
         }
     }
@@ -440,12 +438,12 @@ class AdminController extends BaseController
     {
         $request = \Config\Services::request();
 
-        if ( $request->isAJAX() ) {
+        if ($request->isAJAX()) {
             $candidates = new Candidate();
             $candidatesArray = $candidates->getCandidatesData();
             $results = new Results();
             $resultsArray = $results->getResultsData();
-            
+
             $votingResults = $candidatesArray;
 
             foreach ($candidatesArray as $key => $rowCandidates) {
@@ -487,15 +485,15 @@ class AdminController extends BaseController
             "db"   => $this->db->database
         );
 
-        $table = "voters";
+        $table = "vw_participants_vote_status";
         $primaryKey = "id";
+
         $columns = array(
             array(
                 "db" => "id",
                 "dt" => 0,
                 "formatter" => function ($d, $row) {
-                    $zerofill = sprintf('%06d', $d);
-                    return $zerofill;
+                    return sprintf('%06d', $d);
                 }
             ),
             array(
@@ -506,28 +504,38 @@ class AdminController extends BaseController
                 "db" => "user_id",
                 "dt" => 2,
                 "formatter" => function ($d, $row) {
-                    $user_id_hidden = substr_replace($d, "***", 5, 3);
-                    return $user_id_hidden;
+                    return substr_replace((string) $d, "***", 5, 3);
                 }
             ),
             array(
                 "db" => "status",
                 "dt" => 3,
                 "formatter" => function ($d, $row) {
-                    if ($d == 1) {
+                    if ((int) $d === 1) {
                         return "<div class='btn-group'>
-                                    <button class='btn btn-sm btn-success p-1' style='min-width: 96px; pointer-events: none;'>Habilitado</button>
-                                </div>";
-                    } else {
-                        return "<div class='btn-group'>
-                                    <button class='btn btn-sm btn-danger p-1' style='min-width: 96px; pointer-events: none;'>Inhabilitado</button>
+                                    <span class='btn btn-sm btn-success p-1' style='min-width: 96px; pointer-events: none;'>Habilitado</span>
                                 </div>";
                     }
+
+                    return "<div class='btn-group'>
+                                <span class='btn btn-sm btn-danger p-1' style='min-width: 96px; pointer-events: none;'>Inhabilitado</span>
+                            </div>";
                 }
-            )
+            ),
+            array(
+                "db" => "has_voted",
+                "dt" => 4,
+                "formatter" => function ($d, $row) {
+                    if ((int) $d === 1) {
+                        return "<span class='btn btn-sm btn-primary p-1' style='min-width: 106px; pointer-events: none;'>Voto Emitido</span>";
+                    }
+
+                    return "<span class='btn btn-sm btn-secondary p-1' style='min-width: 106px; pointer-events: none;'>Ausente</span>";
+                },
+            ),
         );
 
-        return json_encode(
+        return $this->response->setJSON(
             SSP::simple($_GET, $dbDetails, $table, $primaryKey, $columns)
         );
     }
@@ -538,9 +546,9 @@ class AdminController extends BaseController
 
         $blank_votes = get_votes_blank();
 
-        ( empty(count_voters()) ) ? $total_voters = 0 : $total_voters = count_voters();
+        (empty(count_voters())) ? $total_voters = 0 : $total_voters = count_voters();
 
-        if ( empty(count_votes()) ) {
+        if (empty(count_votes())) {
             $total_votes = $zero;
             $blank_votes_pct = $zero;
             $total_votes_pct = $zero;
@@ -549,8 +557,8 @@ class AdminController extends BaseController
             $blank_votes_pct = $blank_votes / $total_votes * 100;
             $total_votes_pct = (get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes + $blank_votes) / $total_votes * 100;
         }
-        
-        if ( get_votes_candidates()[0]->votes != 0 ) {
+
+        if (get_votes_candidates()[0]->votes != 0) {
             $candidate_1 = get_votes_candidates()[0]->name;
             $candidate_1_votes = get_votes_candidates()[0]->votes;
             $candidate_1_valid_votes = $candidate_1_votes / (get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes) * 100;
@@ -597,7 +605,7 @@ class AdminController extends BaseController
             : '';
 
         $dompdf = new Dompdf();
-        
+
         $dompdf->loadHtml(
             '<!DOCTYPE html>
             <html>
@@ -731,5 +739,4 @@ class AdminController extends BaseController
         // $dompdf->stream("elecciones-junta-directiva-" . $current_time . ".pdf", array("Attachment" => false));
         $dompdf->stream("elecciones-junta-directiva-" . $current_time . ".pdf");
     }
-
 }

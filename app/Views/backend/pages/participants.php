@@ -37,10 +37,11 @@
                                 <th scope="col">Nombre</th>
                                 <th scope="col">DNI</th>
                                 <th scope="col" width="14%">Estado</th>
+                                <th scope="col" width="14%">Participación</th>
                             </tr>
                         </thead>
                         <tbody>
-                            
+
                         </tbody>
                     </table>
                 </div>
@@ -69,42 +70,43 @@
 <script src="/backend/src/plugins/datatables/js/responsive.bootstrap4.deskapp.min.js"></script>
 
 <script>
-
-var participants_DT = $('#DataTables_Table_0').DataTable({
-    processing: true,
-    serverSide: true,
-    scrollCollapse: true,
-    autoWidth: false,
-    responsive: true,
-    dom : "<'row'<'col-md-3'f>><'row'<'col-lg-12't>><'row dom-bottom'<'col-md-6'i><'col-md-6'p>>",
-    lengthChange: false,
-    language: {
-        "processing": "Procesando...",
-        "lengthMenu": "Mostrar _MENU_ registros",
-        "zeroRecords": "No se encontraron resultados",
-        "emptyTable": "Ningún dato disponible en esta tabla",
-        "infoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
-        "infoFiltered": '<text class="text-info-filtered">(filtrado de un total de _MAX_ registros)</text>',
-        "search": "Buscar:",
-        "loadingRecords": "Cargando...",
-        "aria": {
-            "sortAscending": ": Activar para ordenar la columna de manera ascendente",
-            "sortDescending": ": Activar para ordenar la columna de manera descendente"
+    var participants_DT = $('#DataTables_Table_0').DataTable({
+        processing: true,
+        serverSide: true,
+        scrollCollapse: true,
+        autoWidth: false,
+        responsive: true,
+        dom: "<'row'<'col-md-3'f>><'row'<'col-lg-12't>><'row dom-bottom'<'col-md-6'i><'col-md-6'p>>",
+        lengthChange: false,
+        language: {
+            "processing": "Procesando...",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "zeroRecords": "No se encontraron resultados",
+            "emptyTable": "Ningún dato disponible en esta tabla",
+            "infoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "infoFiltered": '<text class="text-info-filtered">(filtrado de un total de _MAX_ registros)</text>',
+            "search": "Buscar:",
+            "loadingRecords": "Cargando...",
+            "aria": {
+                "sortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sortDescending": ": Activar para ordenar la columna de manera descendente"
+            },
+            "info": 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+            "paginate": {
+                "next": '<i class="ion-chevron-right"></i>',
+                "previous": '<i class="ion-chevron-left"></i>'
+            }
         },
-        "info": 'Mostrando _START_ a _END_ de _TOTAL_ registros',
-        "paginate": {
-            "next": '<i class="ion-chevron-right"></i>',
-            "previous": '<i class="ion-chevron-left"></i>'  
-        }
-    },
-    ajax: "<?= route_to('get-participants') ?>",
-    // columnDefs: [
-    //     { orderable: false, targets: [3] }
-    //     // { visible: false, targets: 3 }
-    // ],
-    order: [[0, 'desc']]
-});
-
+        ajax: "<?= route_to('get-participants') ?>",
+        // columnDefs: [
+        //     { orderable: false, targets: [3] }
+        //     // { visible: false, targets: 3 }
+        // ],
+        order: [
+            [0, 'desc']
+        ]
+    });
 </script>
+
 
 <?= $this->endSection() ?>
