@@ -293,7 +293,7 @@ $absenteeismPct = $eligibleVoters > 0 ? ($absentVoters / $eligibleVoters) * 100 
 
     (function() {
         const endpoint = "<?= route_to('get-results'); ?>";
-        const intervalMs = 3000;
+        const intervalMs = 5000;
 
         // Asigna cada color al candidato fijo en tu base de datos
         const candidateColors = {

@@ -45,10 +45,10 @@ class AuthController extends BaseController
                 ]
             ],
             'user_password' => [
-                'rules' => 'required|min_length[6]|max_length[45]',
+                'rules' => 'required|min_length[4]|max_length[45]',
                 'errors' => [
                     'required' => 'La contraseña es obligatoria.',
-                    'min_length' => 'La contraseña debe contener al menos 6 caracteres de longitud.',
+                    'min_length' => 'La contraseña debe contener al menos 4 caracteres de longitud.',
                     'max_length' => 'La contraseña no debe exceder 45 caracteres de longitud.'
                 ]
             ]
@@ -347,12 +347,11 @@ class AuthController extends BaseController
     {
         $isValid = $this->validate([
             'new_password' => [
-                'rules' => 'required|min_length[6]|max_length[45]|is_password_strong[new_password]',
+                'rules' => 'required|min_length[4]|max_length[45]',
                 'errors' => [
                     'required' => 'La nueva contraseña es obligatoria.',
-                    'min_length' => 'La contraseña debe contener al menos 6 caracteres de longitud.',
+                    'min_length' => 'La contraseña debe contener al menos 4 caracteres de longitud.',
                     'max_length' => 'La contraseña no debe exceder 45 caracteres de longitud.',
-                    'is_password_strong' => 'La nueva contraseña debe contener al menos 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial.',
                 ]
             ],
             'confirm_new_password' => [
@@ -525,12 +524,11 @@ class AuthController extends BaseController
     {
         $isValid = $this->validate([
             'new_password' => [
-                'rules' => 'required|min_length[6]|max_length[45]|is_password_strong[new_password]',
+                'rules' => 'required|min_length[4]|max_length[45]',
                 'errors' => [
                     'required' => 'La nueva contraseña es obligatoria.',
-                    'min_length' => 'La contraseña debe contener al menos 6 caracteres de longitud.',
+                    'min_length' => 'La contraseña debe contener al menos 4 caracteres de longitud.',
                     'max_length' => 'La contraseña no debe exceder 45 caracteres de longitud.',
-                    'is_password_strong' => 'La nueva contraseña debe contener al menos 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial.',
                 ]
             ],
             'confirm_new_password' => [

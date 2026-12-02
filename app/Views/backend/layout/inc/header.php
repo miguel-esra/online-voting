@@ -18,7 +18,7 @@
         <div class="user-info-dropdown">
             <div class="dropdown">
                 <a class="dropdown-toggle" href="#" role="button" data-toggle="dropdown">
-                    <span class="user-icon">
+                    <span class="user-icon p-1">
                         <?php if (!empty(get_voter())) : ?>
                             <img src="/images/users/default-avatar.png" alt="" class="ci-avatar-photo" />
                         <?php else : ?>

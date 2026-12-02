@@ -552,6 +552,23 @@ class AdminController extends BaseController
         $table = "vw_participants_vote_status";
         $primaryKey = "id";
 
+        // Copia de $_GET para normalizar búsquedas por etiqueta de participación
+        $sspParams = $_GET;
+        $searchValue = trim(mb_strtolower((string) ($sspParams['search']['value'] ?? ''), 'UTF-8'));
+
+        $extraWhere = '';
+
+        // Si busca "voto emitido", "emitido" o "ausente", adaptamos la consulta para que SSP busque el valor real
+        if ($searchValue === 'voto emitido' || $searchValue === 'emitido') {
+            // Evita que SSP busque '1' en id, user_id o status
+            $extraWhere = "has_voted = 1";
+            $sspParams['search']['value'] = '1';
+        } elseif ($searchValue === 'ausente') {
+            // Evita que SSP busque '0' en id, user_id o status
+            $extraWhere = "has_voted = 0";
+            $sspParams['search']['value'] = '0';
+        }
+
         $columns = array(
             array(
                 "db" => "id",
@@ -600,7 +617,7 @@ class AdminController extends BaseController
         );
 
         return $this->response->setJSON(
-            SSP::simple($_GET, $dbDetails, $table, $primaryKey, $columns)
+            SSP::simple($sspParams, $dbDetails, $table, $primaryKey, $columns, null, $extraWhere)
         );
     }
 
@@ -708,7 +725,7 @@ class AdminController extends BaseController
                         <br>
                         <table style="width:100%; font-size:10pt; font-family:Inter, sans-serif; text-align:center; color:white; border:2px solid #007BCC; border-collapse:collapse;">
                             <tr style="background:#0089E3; border:2px solid #007BCC; border-collapse:collapse;">
-                                <th style="padding:0.25em; border:2px solid #007BCC; border-collapse:collapse;">ELECCIONES DE LA JUNTA DIRECTIVA DEL SINDICATO DE LA LIBERTAD 2025-2026</th>
+                                <th style="padding:0.25em; border:2px solid #007BCC; border-collapse:collapse;">ELECCIONES DEL SINDICATO DE TRABAJADORES DE LA CORTE SUPERIOR DE JUSTICIA DE LA LIBERTAD 2027-2028</th>
                             </tr>
                             <tr style="color:black; border:2px solid #007BCC; border-collapse:collapse;">
                                 <td style="padding:0.25em; border:2px solid #007BCC; border-collapse:collapse;">PRESENTACIÓN DE RESULTADOS</td>

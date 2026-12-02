@@ -141,8 +141,8 @@
             "<?= esc(get_candidates()[1]->name, 'js') ?>";
 
         var modal_img_src = (candidate == 1) ?
-            "<?= base_url('images/candidates/candidate-1.jpg') ?>" :
-            "<?= base_url('images/candidates/candidate-2.jpg') ?>";
+            "<?= base_url('images/candidates/candidate-1.jpeg') ?>" :
+            "<?= base_url('images/candidates/candidate-2.jpeg') ?>";
 
         var modal_img_alt = "Foto de " + modal_title;
 

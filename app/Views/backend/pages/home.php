@@ -33,7 +33,8 @@
                 <div class="weight-600 font-30 text-blue">Elecciones del Sindicato de Trabajadores de la Corte Superior de Justicia de La Libertad 2027-2028</div>
             </h4>
             <p class="font-18 max-width-1000">
-                Por favor, lea la guía electoral que detalla cómo emitir su voto. Para ver la guía, hacer click aquí.
+                Por favor, lea la guía electoral que detalla cómo emitir su voto. Para ver la guía, hacer 
+                <a href="/files/manual.pdf" target="_blank" rel="noopener noreferrer" class="text-blue weight-500">clic aquí</a>.
                 <br>Tiene derecho a emitir un solo voto.
                 <br>Seleccione el candidato de su elección de la lista que aparece a continuación.
             </p>
@@ -194,8 +195,8 @@
             "<?= esc(get_candidates()[1]->name, 'js') ?>";
 
         var modal_img_src = (candidate == 1) ?
-            "<?= base_url('images/candidates/candidate-1.jpg') ?>" :
-            "<?= base_url('images/candidates/candidate-2.jpg') ?>";
+            "<?= base_url('images/candidates/candidate-1.jpeg') ?>" :
+            "<?= base_url('images/candidates/candidate-2.jpeg') ?>";
 
         var modal_img_alt = "Foto de " + modal_title;
 
