@@ -1,7 +1,26 @@
 <?= $this->extend('backend/layout/pages-layout') ?>
 <?= $this->section('content') ?>
 
-<?php use CodeIgniter\I18n\Time; ?>
+
+<?php
+
+use CodeIgniter\I18n\Time;
+
+$candidatesList = get_votes_candidates();
+$c0 = $candidatesList[0] ?? (object) ['name' => get_candidates()[0]->name ?? '', 'votes' => 0];
+$c1 = $candidatesList[1] ?? (object) ['name' => get_candidates()[1]->name ?? '', 'votes' => 0];
+
+$c0Votes        = (int) $c0->votes;
+$c1Votes        = (int) $c1->votes;
+$validVotes     = $c0Votes + $c1Votes;
+$eligibleVoters = (int) count_voters();
+$totalVotes     = (int) count_votes();
+$blankVotes     = (int) get_votes_blank();
+$absentVoters   = max(0, $eligibleVoters - $totalVotes);
+$attendancePct  = $eligibleVoters > 0 ? ($totalVotes / $eligibleVoters) * 100 : 0;
+$absenteeismPct = $eligibleVoters > 0 ? ($absentVoters / $eligibleVoters) * 100 : 0;
+
+?>
 
 <div class="page-header">
     <div class="row">
@@ -36,7 +55,7 @@
             <div class="card-header">
                 <div class="row">
                     <div class="col-md-12" style="align-content:center;">
-                        <h5 class="text-white">Elecciones de la Junta Directiva del Sindicato de La Libertad 2025-2026</h5>
+                        <h5 class="text-white">Elecciones del Sindicato de Trabajadores de la Corte Superior de Justicia de La Libertad 2027-2028</h5>
                     </div>
                 </div>
             </div>
@@ -47,13 +66,27 @@
                             <td scope="col" width="" rowspan="4" style="text-align: right; vertical-align: middle;">
                                 <h1 class="text-white"><i class="icon-copy dw dw-edit-1"></i></h1>
                             </td>
-                            <td scope="col" width="65%" id="td-width-results"><h6 class="text-white">ELECTORES HÁBILES: <?= number_format(count_voters(), 0, '', ',') ?></h6></td>
+                            <td scope="col" width="65%" id="td-width-results">
+                                <h6 class="text-white">ELECTORES HÁBILES: <?= number_format(count_voters(), 0, '', ',') ?></h6>
+                            </td>
                         </tr>
                         <tr>
-                            <td><h6 class="text-white">TOTAL DE VOTOS EMITIDOS: <?= number_format(count_votes(), 0, '', ',') ?></h6></td>
+                            <td>
+                                <h6 class="text-white">
+                                    TOTAL DE VOTOS EMITIDOS:
+                                    <span id="live-total-votes"><?= number_format((int) count_votes(), 0, '', ',') ?></span>
+                                </h6>
+                            </td>
                         </tr>
                         <tr>
-                            <td><h6 class="text-white">ACTUALIZADO EL <?= Time::now('America/Lima')->format('d/m/Y') ?> A LAS <?= Time::now('America/Lima')->format('H:i') ?></h6></td>
+                            <td>
+                                <h6 class="text-white">
+                                    ACTUALIZADO EL
+                                    <span id="live-updated-date"><?= Time::now('America/Lima')->format('d/m/Y') ?></span>
+                                    A LAS
+                                    <span id="live-updated-time"><?= Time::now('America/Lima')->format('H:i:s') ?></span>
+                                </h6>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -78,62 +111,34 @@
                     <th scope="col">% EMITIDOS</th>
                 </tr>
                 <tr>
-                    <?php if ( get_votes_candidates()[0]->votes != 0 ) : ?>
-                    <td scope="row"><?= get_votes_candidates()[0]->name ?></td>
-                    <td><?= number_format(get_votes_candidates()[0]->votes, 0, '', ',') ?></td>
-                    <td><?= number_format(get_votes_candidates()[0]->votes / (get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes) * 100, 3, '.', '') ?> %</td>
-                    <td><?= number_format(get_votes_candidates()[0]->votes / count_votes() * 100, 3, '.', '') ?> %</td>
-                    <?php else : ?>
-                    <td scope="row"><?= get_candidates()[0]->name ?></td>
-                    <td>0</td>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <?php endif; ?>
+                    <td scope="row" id="cand-0-name"><?= esc($c0->name) ?></td>
+                    <td id="cand-0-votes"><?= number_format($c0Votes, 0, '', ',') ?></td>
+                    <td id="cand-0-pct-valid"><?= number_format($validVotes > 0 ? ($c0Votes / $validVotes) * 100 : 0, 3, '.', '') ?> %</td>
+                    <td id="cand-0-pct-emitted"><?= number_format($totalVotes > 0 ? ($c0Votes / $totalVotes) * 100 : 0, 3, '.', '') ?> %</td>
                 </tr>
                 <tr>
-                    <?php if ( get_votes_candidates()[0]->votes != 0 ) : ?>
-                    <td scope="row"><?= get_votes_candidates()[1]->name ?></td>
-                    <td><?= number_format(get_votes_candidates()[1]->votes, 0, '', ',') ?></td>
-                    <td><?= number_format(get_votes_candidates()[1]->votes / (get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes) * 100, 3, '.', '') ?> %</td>
-                    <td><?= number_format(get_votes_candidates()[1]->votes / count_votes() * 100, 3, '.', '') ?> %</td>
-                    <?php else : ?>
-                    <td scope="row"><?= get_candidates()[1]->name ?></td>
-                    <td>0</td>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <?php endif; ?>
+                    <td scope="row" id="cand-1-name"><?= esc($c1->name) ?></td>
+                    <td id="cand-1-votes"><?= number_format($c1Votes, 0, '', ',') ?></td>
+                    <td id="cand-1-pct-valid"><?= number_format($validVotes > 0 ? ($c1Votes / $validVotes) * 100 : 0, 3, '.', '') ?> %</td>
+                    <td id="cand-1-pct-emitted"><?= number_format($totalVotes > 0 ? ($c1Votes / $totalVotes) * 100 : 0, 3, '.', '') ?> %</td>
                 </tr>
                 <tr>
                     <td scope="row">TOTAL DE VOTOS VÁLIDOS</td>
-                    <?php if ( get_votes_candidates()[0]->votes != 0 ) : ?>
-                    <td><?= number_format(get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes, 0, '', ',') ?></td>
-                    <td><?= number_format((get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes) / (get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes) * 100, 3, '.', '') ?> %</td>
-                    <td><?= number_format((get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes) / count_votes() * 100, 3, '.', '') ?> %</td>
-                    <?php else : ?>
-                    <td>0</td>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <?php endif; ?>
+                    <td id="valid-votes-total"><?= number_format($validVotes, 0, '', ',') ?></td>
+                    <td id="valid-votes-pct-valid"><?= number_format($validVotes > 0 ? 100 : 0, 3, '.', '') ?> %</td>
+                    <td id="valid-votes-pct-emitted"><?= number_format($totalVotes > 0 ? ($validVotes / $totalVotes) * 100 : 0, 3, '.', '') ?> %</td>
                 </tr>
                 <tr>
                     <td scope="row">VOTOS EN BLANCO</td>
-                    <td><?= number_format(get_votes_blank(), 0, '', ',') ?></td>
+                    <td id="blank-votes-total"><?= number_format($blankVotes, 0, '', ',') ?></td>
                     <td></td>
-                    <?php if ( !empty(count_votes()) ) : ?>
-                    <td><?= number_format(get_votes_blank() / count_votes() * 100, 3, '.', '') ?> %</td>
-                    <?php else : ?>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <?php endif; ?>
+                    <td id="blank-votes-pct-emitted"><?= number_format($totalVotes > 0 ? ($blankVotes / $totalVotes) * 100 : 0, 3, '.', '') ?> %</td>
                 </tr>
                 <tr>
                     <td scope="row">TOTAL DE VOTOS EMITIDOS</td>
-                    <td><?= number_format(count_votes(), 0, '', ',') ?></td>
+                    <td id="emitted-votes-total"><?= number_format($totalVotes, 0, '', ',') ?></td>
                     <td></td>
-                    <?php if ( !empty(count_votes()) ) : ?>
-                    <td><?= number_format((get_votes_candidates()[0]->votes + get_votes_candidates()[1]->votes + get_votes_blank()) / count_votes() * 100, 3, '.', '') ?> %</td>
-                    <?php else : ?>
-                    <td><?= number_format(0, 3, '.', '') ?> %</td>
-                    <?php endif; ?>
+                    <td id="emitted-votes-pct"><?= number_format($totalVotes > 0 ? (($validVotes + $blankVotes) / $totalVotes) * 100 : 0, 3, '.', '') ?> %</td>
                 </tr>
             </tbody>
         </table>
@@ -153,7 +158,7 @@
                     <th scope="col" colspan="4">ELECTORES HÁBILES</th>
                 </tr>
                 <tr>
-                    <td scope="row" colspan="4"><?= number_format(count_voters(), 0, '', ',') ?></td>
+                    <td scope="row" colspan="4"><?= number_format($eligibleVoters, 0, '', ',') ?></td>
                 </tr>
                 <tr>
                     <th scope="col" colspan="2">PARTICIPACIÓN</th>
@@ -166,10 +171,10 @@
                     <td>% TOTAL AUSENTES</td>
                 </tr>
                 <tr>
-                    <td scope="row"><?= number_format(count_votes(), 0, '', ',') ?></td>
-                    <td><?= number_format(count_votes() / count_voters() * 100, 3, '.', '') ?> %</td>
-                    <td><?= number_format(count_voters() - count_votes(), 0, '', ',') ?></td>
-                    <td><?= number_format((count_voters() - count_votes()) / count_voters() * 100, 3, '.', '') ?> %</td>
+                    <td scope="row" id="part-total-attendees"><?= number_format($totalVotes, 0, '', ',') ?></td>
+                    <td id="part-attendance-pct"><?= number_format($attendancePct, 3, '.', '') ?> %</td>
+                    <td id="part-absent-voters"><?= number_format($absentVoters, 0, '', ',') ?></td>
+                    <td id="part-absenteeism-pct"><?= number_format($absenteeismPct, 3, '.', '') ?> %</td>
                 </tr>
             </tbody>
         </table>
@@ -189,6 +194,7 @@
     </div>
 </div>
 
+
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
@@ -198,191 +204,332 @@
 <script src="/extra-assets/highcharts-6.0.7/highcharts-more.js"></script>
 
 <script>
-function showCharts() {
-    $(document).ready(function() {
-        var receivedData; // store your value here
-        var url = "<?= route_to('get-results') ?>";
+    (function() {
+        const endpoint = "<?= route_to('admin.home.live_stats'); ?>";
+        const intervalMs = 5000;
+        let isFetching = false;
 
-        var functionGetData = function() {
-            return $.ajax({
-                type: "GET",
-                url: url,
-                dataType: "json",
-                success: function(data) {
-                    receivedData = data;
-                    // console.log(receivedData);
+        const elVotes = document.getElementById('live-total-votes');
+        const elDate = document.getElementById('live-updated-date');
+        const elTime = document.getElementById('live-updated-time');
+
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString('en-US');
+        }
+
+        function formatPercent(num) {
+            return Number(num || 0).toFixed(3) + ' %';
+        }
+
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        }
+
+        async function refreshResults() {
+            if (isFetching || document.hidden) return;
+            isFetching = true;
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+
+                // Resumen general
+                if (elVotes && data.total_votes !== undefined) {
+                    elVotes.textContent = formatNumber(data.total_votes);
                 }
-            });
+                if (elDate && data.updated_date) {
+                    elDate.textContent = data.updated_date;
+                }
+                if (elTime && data.updated_time) {
+                    elTime.textContent = data.updated_time;
+                }
+
+                // Filas de candidatos (ordenadas por votos DESC)
+                if (Array.isArray(data.candidates)) {
+                    data.candidates.forEach((cand, index) => {
+                        setText(`cand-${index}-name`, cand.name);
+                        setText(`cand-${index}-votes`, formatNumber(cand.votes));
+                        setText(`cand-${index}-pct-valid`, formatPercent(cand.pct_valid));
+                        setText(`cand-${index}-pct-emitted`, formatPercent(cand.pct_emitted));
+                    });
+                }
+
+                // Totales de votos válidos, en blanco y emitidos
+                setText('valid-votes-total', formatNumber(data.valid_votes));
+                setText('valid-votes-pct-valid', formatPercent(data.valid_pct_valid));
+                setText('valid-votes-pct-emitted', formatPercent(data.valid_pct_emit));
+
+                setText('blank-votes-total', formatNumber(data.blank_votes));
+                setText('blank-votes-pct-emitted', formatPercent(data.blank_pct_emit));
+
+                setText('emitted-votes-total', formatNumber(data.total_votes));
+                setText('emitted-votes-pct', formatPercent(data.emitted_pct));
+
+                // Participación
+                setText('part-total-attendees', formatNumber(data.total_votes));
+                setText('part-attendance-pct', formatPercent(data.attendance_pct));
+                setText('part-absent-voters', formatNumber(data.absent_voters));
+                setText('part-absenteeism-pct', formatPercent(data.absenteeism_pct));
+            } catch (err) {
+                console.error('Error al actualizar las estadísticas de los votos.', err);
+            } finally {
+                isFetching = false;
+            }
+        }
+
+        // Actualiza al cargar y luego cada 5 segundos
+        refreshResults();
+        setInterval(refreshResults, intervalMs);
+    })();
+
+    (function() {
+        const endpoint = "<?= route_to('get-results'); ?>";
+        const intervalMs = 3000;
+
+        // Asigna cada color al candidato fijo en tu base de datos
+        const candidateColors = {
+            1: '#9DBDFF', // Candidato / Lista 1
+            2: '#FF9874', // Candidato / Lista 2
+            3: '#29ADB2' // Votos en Blanco
         };
 
-        functionGetData().done(createChartBar);
-        functionGetData().done(createChartPie);
-    });
-}
-
-function createChartBar(data) {
-    var options = {
-        chart: {
-            type: 'column'
-        },
-        title: {
-            text: 'Número de Votos Obtenidos',
-            margin : 30,
-            style: {
-                fontSize: '22px'
-            },
-        },
-        xAxis: {
-            categories: [''],
-            crosshair: true
-        },
-        yAxis: {
-            min: 0,
-            title: '',
-            labels: {
-                useHTML: true,
-                style: {
-                    fontSize: '13px'
-                }
-            }
-        },
-        tooltip: {
-            headerFormat:   '<span style="font-size:14px">{point.key}</span><table>',
-            pointFormat:    '<tr><td style="color:{series.color};padding:0.5em 1em 0.5em 1em; font-size:14px; font-weight: 600;">{series.name}: </td>' +
-                            '<td style="padding:0em 1em 0em 1em; text-align:right;"><b>{point.y:.0f}</b></td></tr>',
-            footerFormat:   '</table>',
-            shared: false,
-            useHTML: true
-        },
-        plotOptions: {
-            column: {
-                pointPadding: 0.15,
-                borderWidth: 0
-            }
-        },
-        series: [
-
-        ],
-        credits: {
-            enabled: false
+        // Función auxiliar por si aparece algún número fuera del mapa
+        function getCandidateColor(candidateNumber) {
+            return candidateColors[candidateNumber] || '#CCCCCC';
         }
-    };
 
-    var colors = ['#9DBDFF', '#FF9874', '#29ADB2'];
-    for (var i = 0; i <= data.length-1; i++)
-    {
-        var item = data[i];
-        options.series.push({
-            "type": "column",
-            "name": item.name,
-            "data": [parseInt(item.total)],
-            "color": colors[i]
-        });
-    }
+        let barChart = null;
+        let pieChart = null;
+        let isFetching = false;
 
-    $(document).ready(function() {
-        var chart;
-        chart = new Highcharts.chart('chart_bar_1', options);
-    });
-}
+        function buildBarSeries(data) {
+            return data.map((item, i) => ({
+                type: 'column',
+                name: item.name,
+                data: [parseInt(item.total, 10) || 0],
+                color: getCandidateColor(item.candidate_number)
+            }));
+        }
 
-function createChartPie(data) {
-    var options = {
-        title: {
-            text: 'Porcentaje de Votos Obtenidos (%)',
-            margin : 30,
-            style: {
-                fontSize: '22px'
-            },
-        },
-        xAxis: {
-            categories: ['']
-        },
-        tooltip: {
-            headerFormat:   '<span style="color:{point.color}; font-size:14px; font-weight: 600; padding:0.5em 1em 0.5em 1em;">{point.key}</span><table>',
-            pointFormat:    '<tr><td style="padding:0.5em 1em 0.5em 1em; font-size:14px; font-weight: 600;">Porcentaje: </td>' +
-                            '<td style="padding:0em 1em 0em 1em; text-align:right;"><b>{point.percentage:.3f} %</b></td></tr>',
-            footerFormat:   '</table>',
-            shared: false,
-            useHTML: true
-        },
-        plotOptions: {
-            pie: {
-                size: 300,
-            }
-        },
-        chart: {
-            events: {
-                load: function() {
-                    this.series[0].points.forEach(point => {
-                        point.update({
-                            dataLabels: {
-                                style: {
-                                    width: `140px`
-                                }
-                            }
-                        })
-                    })
-                }
-            }
-        },
-        series: [
+        function buildPieData(data) {
+            return data.map((item, i) => ({
+                name: item.name,
+                y: parseInt(item.total, 10) || 0,
+                selected: i === 0, // Mantiene destacado al primero en votos
+                sliced: i === 0,
+                color: getCandidateColor(item.candidate_number)
+            }));
+        }
 
-        ],
-        responsive: {
-            rules: [{
-                condition: {
-                    maxWidth: 440
+        function initBarChart(data) {
+            barChart = Highcharts.chart('chart_bar_1', {
+                chart: {
+                    type: 'column'
                 },
-                chartOptions: {
-                    plotOptions: {
-                        pie: {
-                            size: 180,
-                            dataLabels: {
-                                distance: 15
-                            }
+                title: {
+                    text: 'Número de Votos Obtenidos',
+                    margin: 30,
+                    style: {
+                        fontSize: '22px'
+                    }
+                },
+                xAxis: {
+                    categories: [''],
+                    crosshair: true
+                },
+                yAxis: {
+                    min: 0,
+                    title: '',
+                    labels: {
+                        useHTML: true,
+                        style: {
+                            fontSize: '13px'
                         }
                     }
+                },
+                tooltip: {
+                    headerFormat: '<span style="font-size:14px">{point.key}</span><table>',
+                    pointFormat: '<tr><td style="color:{series.color};padding:0.5em 1em 0.5em 1em; font-size:14px; font-weight: 600;">{series.name}: </td>' +
+                        '<td style="padding:0em 1em 0em 1em; text-align:right;"><b>{point.y:.0f}</b></td></tr>',
+                    footerFormat: '</table>',
+                    shared: false,
+                    useHTML: true
+                },
+                plotOptions: {
+                    column: {
+                        pointPadding: 0.15,
+                        borderWidth: 0
+                    }
+                },
+                series: buildBarSeries(data),
+                credits: {
+                    enabled: false
                 }
-            }]
-		},
-        credits: {
-            enabled: false
+            });
         }
-    };
 
-    var colors = ['#9DBDFF', '#FF9874', '#29ADB2'];
-    var dataPie = [];
+        function initPieChart(data) {
+            pieChart = Highcharts.chart('chart_pie_1', {
+                title: {
+                    text: 'Porcentaje de Votos Obtenidos (%)',
+                    margin: 30,
+                    style: {
+                        fontSize: '22px'
+                    }
+                },
+                xAxis: {
+                    categories: ['']
+                },
+                tooltip: {
+                    headerFormat: '<span style="color:{point.color}; font-size:14px; font-weight: 600; padding:0.5em 1em 0.5em 1em;">{point.key}</span><table>',
+                    pointFormat: '<tr><td style="padding:0.5em 1em 0.5em 1em; font-size:14px; font-weight: 600;">Porcentaje: </td>' +
+                        '<td style="padding:0em 1em 0em 1em; text-align:right;"><b>{point.percentage:.3f} %</b></td></tr>',
+                    footerFormat: '</table>',
+                    shared: false,
+                    useHTML: true
+                },
+                plotOptions: {
+                    pie: {
+                        size: 300
+                    }
+                },
+                chart: {
+                    events: {
+                        load: function() {
+                            this.series[0].points.forEach(point => {
+                                point.update({
+                                    dataLabels: {
+                                        style: {
+                                            width: '140px'
+                                        }
+                                    }
+                                }, false);
+                            });
+                            this.redraw();
+                        }
+                    }
+                },
+                series: [{
+                    type: 'pie',
+                    allowPointSelect: true,
+                    keys: ['name', 'y', 'selected', 'sliced'],
+                    data: buildPieData(data),
+                    showInLegend: true
+                }],
+                responsive: {
+                    rules: [{
+                        condition: {
+                            maxWidth: 440
+                        },
+                        chartOptions: {
+                            plotOptions: {
+                                pie: {
+                                    size: 180,
+                                    dataLabels: {
+                                        distance: 15
+                                    }
+                                }
+                            }
+                        }
+                    }]
+                },
+                credits: {
+                    enabled: false
+                }
+            });
+        }
 
-    for (var i = 0; i <= data.length-1; i++)
-    {
-        var item = data[i];
-        dataPie.push({
-            "name": item.name,
-            "y": parseInt(item.total),
-            "selected": i == 0 ? true : false,
-            "sliced": i == 0 ? true : false,
-            "color" : colors[i]
+        function syncBarChart(data) {
+            if (!barChart) {
+                initBarChart(data);
+                return;
+            }
+
+            // Si cambió la cantidad de series, reconstruye limpio
+            if (barChart.series.length !== data.length) {
+                barChart.destroy();
+                initBarChart(data);
+                return;
+            }
+
+            data.forEach((item, i) => {
+                const val = parseInt(item.total, 10) || 0;
+                barChart.series[i].update({
+                    name: item.name,
+                    data: [val],
+                    color: getCandidateColor(item.candidate_number)
+                }, false);
+            });
+
+            barChart.redraw();
+        }
+
+        function syncPieChart(data) {
+            if (!pieChart) {
+                initPieChart(data);
+                return;
+            }
+
+            const pieSeries = pieChart.series[0];
+            if (!pieSeries || pieSeries.points.length !== data.length) {
+                pieChart.destroy();
+                initPieChart(data);
+                return;
+            }
+
+            data.forEach((item, i) => {
+                const val = parseInt(item.total, 10) || 0;
+                pieSeries.points[i].update({
+                    name: item.name,
+                    y: val,
+                    color: getCandidateColor(item.candidate_number)
+                }, false);
+            });
+
+            pieChart.redraw();
+        }
+
+        async function refreshCharts() {
+            if (isFetching || document.hidden) return;
+            isFetching = true;
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (!Array.isArray(data)) return;
+
+                syncBarChart(data);
+                syncPieChart(data);
+            } catch (err) {
+                console.error('Error al actualizar los gráficos en vivo:', err);
+            } finally {
+                isFetching = false;
+            }
+        }
+
+        $(document).ready(function() {
+            refreshCharts();
+            setInterval(refreshCharts, intervalMs);
         });
-    }
-
-    options.series.push({
-        "type": 'pie',
-        "allowPointSelect": true,
-        "keys": ['name', 'y', 'selected', 'sliced'],
-        "data": dataPie,
-        "showInLegend": true
-    });
-
-    $(document).ready(function() {
-        var chart;
-        var w = $('#chart_pie_1').closest("row").width();
-        chart = new Highcharts.chart('chart_pie_1', options);
-    });
-}
-
-showCharts();
-
+    })();
 </script>
 
 <?= $this->endSection() ?>

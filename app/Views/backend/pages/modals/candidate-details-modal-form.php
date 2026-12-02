@@ -10,6 +10,7 @@
                 </button>
             </div>
             <div class="modal-body text-center" style="padding-top: 1.5em;">
+                <img src="" alt="Foto del candidato" class="candidate-photo img-fluid rounded mb-30" style="max-height: 260px; object-fit: cover;">
                 <p class="description">
                     Descripción
                 </p>

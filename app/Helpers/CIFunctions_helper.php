@@ -1,6 +1,8 @@
 <?php
 
 use App\Libraries\CIAuth;
+use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseResult;
 use App\Models\Candidate;
 use App\Models\User;
 use App\Models\Voter;
@@ -8,9 +10,10 @@ use App\Models\Results;
 use App\Models\Setting;
 use App\Models\SocialMedia;
 
-if ( !function_exists('get_user') ) {
-    function get_user() {
-        if ( CIAuth::check() ) {
+if (!function_exists('get_user')) {
+    function get_user()
+    {
+        if (CIAuth::check()) {
             $user = new User();
             return $user->asObject()->where('id', CIAuth::id())->first();
         } else {
@@ -19,9 +22,10 @@ if ( !function_exists('get_user') ) {
     }
 }
 
-if ( !function_exists('get_voter') ) {
-    function get_voter() {
-        if ( CIAuth::checkVoter() ) {
+if (!function_exists('get_voter')) {
+    function get_voter()
+    {
+        if (CIAuth::checkVoter()) {
             $user = new Voter();
             return $user->asObject()->where('id', CIAuth::idVoter())->first();
         } else {
@@ -30,12 +34,13 @@ if ( !function_exists('get_voter') ) {
     }
 }
 
-if ( !function_exists('get_settings') ) {
-    function get_settings() {
+if (!function_exists('get_settings')) {
+    function get_settings()
+    {
         $settings = new Setting();
         $settings_data = $settings->asObject()->first();
 
-        if ( !$settings_data ) {
+        if (!$settings_data) {
             $data = array(
                 'blog_title' => 'Ventora Digital',
                 'blog_email' => 'info@ventoradigital.com',
@@ -54,13 +59,14 @@ if ( !function_exists('get_settings') ) {
     }
 }
 
-if ( !function_exists('get_social_media') ) {
-    function get_social_media() {
+if (!function_exists('get_social_media')) {
+    function get_social_media()
+    {
         $result = null;
         $social_media = new SocialMedia();
         $social_media_data = $social_media->asObject()->first();
 
-        if ( !$social_media_data ) {
+        if (!$social_media_data) {
             $data = array(
                 'facebook_url' => null,
                 'twitter_url' => null,
@@ -79,20 +85,22 @@ if ( !function_exists('get_social_media') ) {
     }
 }
 
-if ( !function_exists('current_route_name') ) {
-    function current_route_name() {
+if (!function_exists('current_route_name')) {
+    function current_route_name()
+    {
         $router = \Config\Services::router();
         $route_name = $router->getMatchedRouteOptions()['as'];
         return $route_name;
     }
 }
 
-if ( !function_exists('get_candidates') ) {
-    function get_candidates() {
+if (!function_exists('get_candidates')) {
+    function get_candidates()
+    {
         $candidates = new Candidate();
         $candidates_data = $candidates->asObject()->findAll();
 
-        if ( !$candidates_data ) {
+        if (!$candidates_data) {
             return null;
         } else {
             return $candidates_data;
@@ -100,9 +108,10 @@ if ( !function_exists('get_candidates') ) {
     }
 }
 
-if ( !function_exists('get_voter_choice') ) {
-    function get_voter_choice() {
-        if ( CIAuth::checkVoter() ) {
+if (!function_exists('get_voter_choice')) {
+    function get_voter_choice()
+    {
+        if (CIAuth::checkVoter()) {
             $result = new Results();
             return $result->asObject()->where('user_id', CIAuth::userIdVoter())->first();
         } else {
@@ -111,9 +120,10 @@ if ( !function_exists('get_voter_choice') ) {
     }
 }
 
-if ( !function_exists('get_voter_choice_details') ) {
-    function get_voter_choice_details() {
-        if ( CIAuth::checkVoter() ) {
+if (!function_exists('get_voter_choice_details')) {
+    function get_voter_choice_details()
+    {
+        if (CIAuth::checkVoter()) {
             $result = new Results();
             $candidate_number = $result->asObject()->where('user_id', CIAuth::userIdVoter())->first()->candidate_number;
             $candidate = new Candidate();
@@ -124,78 +134,70 @@ if ( !function_exists('get_voter_choice_details') ) {
     }
 }
 
-if ( !function_exists('count_voters') ) {
-    function count_voters() {
+if (!function_exists('count_voters')) {
+    function count_voters(): int
+    {
         $voters = new Voter();
-        $voters_data = $voters->asObject()->findAll();
 
-        if ( !$voters_data ) {
-            return null;
-        } else {
-            return count($voters_data);
-        }
+        return (int) $voters->countAllResults();
     }
 }
 
-if ( !function_exists('count_votes') ) {
-    function count_votes() {
+if (!function_exists('count_votes')) {
+    function count_votes(): int
+    {
         $results = new Results();
-        $results_data = $results->asObject()->findAll();
 
-        if ( !$results_data ) {
-            return null;
-        } else {
-            return count($results_data);
-        }
+        return (int) $results->countAllResults();
     }
 }
 
-if ( !function_exists('get_votes_blank') ) {
-    function get_votes_blank() {
+if (!function_exists('get_votes_blank')) {
+    function get_votes_blank(): int
+    {
         $results = new Results();
-        $results_data = $results->asObject()->where('candidate_number', 3)->findAll();
 
-        if ( !$results_data ) {
-            return null;
-        } else {
-            return count($results_data);
-        }
+        return (int) $results->where('candidate_number', 3)->countAllResults();
     }
 }
 
-if ( !function_exists('get_votes_candidates') ) {
-    function get_votes_candidates() {
-        $candidates = [1, 2];
-        $builder = new Candidate();
-        $results_data = $builder->select('name, candidate_number, COUNT(results.candidate_number) votes')
-                        ->join('results', 'candidate_number', 'left')
-                        ->whereIn('candidate_number', $candidates)
-                        ->groupBy('candidate_number')->orderBy('votes', 'DESC');
+if (!function_exists('get_votes_candidates')) {
+    function get_votes_candidates(): array
+    {
+        $candidateModel = new Candidate();
 
-        if ( !$results_data ) {
-            return null;
-        } else {
-            return $results_data->get()->getResult();
-        }
+        /** @var BaseBuilder $builder */
+        $builder = $candidateModel->builder();
+
+        /** @var BaseResult $query */
+        $query = $builder->select('candidates.name, candidates.candidate_number, COUNT(results.candidate_number) votes')
+            ->join('results', 'results.candidate_number = candidates.candidate_number', 'left')
+            ->whereIn('candidates.candidate_number', [1, 2])
+            ->groupBy('candidates.candidate_number')
+            ->orderBy('votes', 'DESC')
+            ->get();
+
+        return $query->getResult();
     }
 }
 
 // base64-encoded image data
-if ( !function_exists('ImageToDataUrl') ) {
-    function ImageToDataUrl(String $filename) : String {
+if (!function_exists('ImageToDataUrl')) {
+    function ImageToDataUrl(String $filename): String
+    {
         if (!file_exists($filename))
             throw new Exception('File not found.');
-        
+
         $mime = mime_content_type($filename);
 
-        if ($mime === false) 
+        if ($mime === false)
             throw new Exception('Illegal MIME type.');
 
         $raw_data = file_get_contents($filename);
 
         if (empty($raw_data))
             throw new Exception('File not readable or empty.');
-        
+
         return "data:{$mime};base64," . base64_encode($raw_data);
     }
 }

@@ -38,6 +38,61 @@ class AdminController extends BaseController
         return view('backend/pages/home-admin', $data);
     }
 
+    public function liveStats(): ResponseInterface
+    {
+        helper('CIFunctions');
+
+        $now = Time::now('America/Lima');
+
+        $eligibleVoters = (int) count_voters();
+        $totalVotes     = (int) count_votes();
+
+        $absentVoters   = max(0, $eligibleVoters - $totalVotes);
+        $attendancePct  = $eligibleVoters > 0 ? round(($totalVotes / $eligibleVoters) * 100, 3) : 0;
+        $absenteeismPct = $eligibleVoters > 0 ? round(($absentVoters / $eligibleVoters) * 100, 3) : 0;
+
+        $candidatesRaw = get_votes_candidates();
+        $blankVotes    = (int) get_votes_blank();
+
+        $validVotes = 0;
+        foreach ($candidatesRaw as $row) {
+            $validVotes += (int) $row->votes;
+        }
+
+        $candidates = [];
+        foreach ($candidatesRaw as $row) {
+            $votes = (int) $row->votes;
+            $candidates[] = [
+                'candidate_number' => (int) $row->candidate_number,
+                'name'             => $row->name,
+                'votes'            => $votes,
+                'pct_valid'        => $validVotes > 0 ? round(($votes / $validVotes) * 100, 3) : 0,
+                'pct_emitted'      => $totalVotes > 0 ? round(($votes / $totalVotes) * 100, 3) : 0,
+            ];
+        }
+
+        $emittedSum = $validVotes + $blankVotes;
+
+        return $this->response
+            ->setHeader('Cache-Control', 'no-store no-cache must-revalidate, max-age=0')
+            ->setJSON([
+                'eligible_voters' => $eligibleVoters,
+                'total_votes'     => $totalVotes,
+                'absent_voters'   => $absentVoters,
+                'attendance_pct'  => $attendancePct,
+                'absenteeism_pct' => $absenteeismPct,
+                'valid_votes'     => $validVotes,
+                'valid_pct_valid' => $validVotes > 0 ? 100 : 0,
+                'valid_pct_emit'  => $totalVotes > 0 ? round(($validVotes / $totalVotes) * 100, 3) : 0,
+                'blank_votes'     => $blankVotes,
+                'blank_pct_emit'  => $totalVotes > 0 ? round(($blankVotes / $totalVotes) * 100, 3) : 0,
+                'emitted_pct'     => $totalVotes > 0 ? round(($emittedSum / $totalVotes) * 100, 3) : 0,
+                'candidates'      => $candidates,
+                'updated_date'    => $now->format('d/m/Y'),
+                'updated_time'    => $now->format('H:i:s'),
+            ]);
+    }
+
     public function logoutHandler()
     {
         CIAuth::forget();
@@ -434,37 +489,46 @@ class AdminController extends BaseController
         );
     }
 
-    public function getVotingResults()
+    public function getVotingResults(): ResponseInterface
     {
-        $request = \Config\Services::request();
-
-        if ($request->isAJAX()) {
-            $candidates = new Candidate();
-            $candidatesArray = $candidates->getCandidatesData();
-            $results = new Results();
-            $resultsArray = $results->getResultsData();
-
-            $votingResults = $candidatesArray;
-
-            foreach ($candidatesArray as $key => $rowCandidates) {
-                foreach ($resultsArray as $rowResults) {
-                    if ($rowCandidates->candidate_number == $rowResults->candidate_number) {
-                        $votingResults[$key] = array(
-                            'name' => $rowCandidates->name,
-                            'candidate_number' => $rowResults->candidate_number,
-                            'total' => $rowResults->total
-                        );
-                        continue 2;
-                    }
-                }
-            }
-
-            // Sort an array by column value
-            $total = array_column($votingResults, 'total');
-            array_multisort($total, SORT_DESC, $votingResults);
-
-            return $this->response->setJSON($votingResults);
+        if (! $this->request->isAJAX()) {
+            return $this->response->setStatusCode(403)->setJSON(['error' => 'Acceso no permitido.']);
         }
+
+        $candidates = new Candidate();
+        $candidatesArray = $candidates->getCandidatesData();
+
+        $results = new Results();
+        $resultsArray = $results->getResultsData();
+
+        // Indexar totales por candidato para evitar doble bucle
+        $totalsByCandidate = [];
+        foreach ($resultsArray as $rowResults) {
+            $totalsByCandidate[$rowResults->candidate_number] = (int) $rowResults->total;
+        }
+
+        // Construir estructura para TODOS los candidatos (incluyendo los que tienen 0 votos)
+        $votingResults = [];
+        foreach ($candidatesArray as $rowCandidates) {
+            $num = $rowCandidates->candidate_number;
+            $votingResults[] = [
+                'name'             => $rowCandidates->name,
+                'candidate_number' => (int) $num,
+                'total'            => $totalsByCandidate[$num] ?? 0,
+            ];
+        }
+
+        // Ordenar de mayor a menor total (y por candidate_number en caso de empate)
+        usort($votingResults, static function (array $a, array $b): int {
+            if ($a['total'] === $b['total']) {
+                return $a['candidate_number'] <=> $b['candidate_number'];
+            }
+            return $b['total'] <=> $a['total'];
+        });
+
+        return $this->response
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setJSON($votingResults);
     }
 
     public function participants()

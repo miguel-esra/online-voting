@@ -21,6 +21,7 @@ $routes->group('', static function ($routes) {
 
     $routes->group('', ['filter' => 'cifilter:authAdmin'], static function ($routes) {
         $routes->get('elecciones/administrador/inicio', 'AdminController::index', ['as' => 'admin.home']);
+        $routes->get('elecciones/administrador/inicio/estadisticas-en-vivo', 'AdminController::liveStats', ['as' => 'admin.home.live_stats']);
         $routes->get('elecciones/administrador/salir', 'AdminController::logoutHandler', ['as' => 'admin.logout']);
         $routes->get('elecciones/administrador/ajustes', 'AdminController::settings', ['as' => 'admin.settings']);
         $routes->get('elecciones/administrador/perfil', 'AdminController::profile', ['as' => 'admin.profile']);

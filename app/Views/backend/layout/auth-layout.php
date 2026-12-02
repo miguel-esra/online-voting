@@ -38,7 +38,7 @@
 			}
 			@media only screen and (min-width: 1024px) {
 				.h2-login-title {
-					width: 60%;
+					width: 70%;
 				}
 			}
 			@media only screen and (max-width: 1024px) {
@@ -68,7 +68,7 @@
 		<div class="login-wrap d-flex align-items-center flex-wrap justify-content-center">
 			<div class="container">
 				<div class="div-login-title">
-					<h2 class="text-center text-primary h2-login-title">Elecciones de la Junta Directiva del Sindicato de La Libertad 2025-2026</h2>
+					<h2 class="text-center text-primary h2-login-title">Elecciones del Sindicato de Trabajadores de la Corte Superior de Justicia de La Libertad 2027-2028</h2>
 				</div>
 				<div class="row align-items-center">
 					<div class="col-md-6 col-lg-7" style="padding-bottom: 1em;">
