@@ -585,7 +585,7 @@ class AdminController extends BaseController
                 "db" => "user_id",
                 "dt" => 2,
                 "formatter" => function ($d, $row) {
-                    return substr_replace((string) $d, "***", 5, 3);
+                    return (string) $d;
                 }
             ),
             array(

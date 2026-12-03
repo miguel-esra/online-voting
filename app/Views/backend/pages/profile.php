@@ -84,8 +84,8 @@
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <?php if (!empty(get_voter())) : ?>    
-                                                <label for="">DNI</label>
+                                                <?php if (!empty(get_voter())) : ?>
+                                                <label for="">Escalafón</label>
                                                     <input type="text" name="username" class="form-control" placeholder="Enter username" value="<?= get_voter()->user_id ?>" readonly>
                                                 <?php else : ?>
                                                 <label for="">Usuario</label>

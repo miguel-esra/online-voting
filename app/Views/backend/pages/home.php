@@ -33,7 +33,7 @@
                 <div class="weight-600 font-30 text-blue">Elecciones del Sindicato de Trabajadores de la Corte Superior de Justicia de La Libertad 2027-2028</div>
             </h4>
             <p class="font-18 max-width-1000">
-                Por favor, lea la guía electoral que detalla cómo emitir su voto. Para ver la guía, hacer 
+                Por favor, lea la guía electoral que detalla cómo emitir su voto. Para ver la guía, hacer
                 <a href="/files/manual.pdf" target="_blank" rel="noopener noreferrer" class="text-blue weight-500">clic aquí</a>.
                 <br>Tiene derecho a emitir un solo voto.
                 <br>Seleccione el candidato de su elección de la lista que aparece a continuación.
@@ -42,130 +42,146 @@
     </div>
 </div>
 
-<?php if (!empty(get_voter_choice())) : ?>
+<?php if (voting_has_started()): ?>
+    <?php if (!empty(get_voter_choice())) : ?>
+        <div class="row clearfix">
+            <div class="col-md-12 col-sm-12 mb-30">
+                <div class="card text-white bg-success card-box">
+                    <div class="card-header">¡Felicidades!</div>
+                    <div class="card-body">
+                        <h5 class="card-title text-white">Voto registrado correctamente</h5>
+                        <p class="card-text">
+                            Para mayor información sobre tu voto, ingresa al enlace "<a class="card-text vote-href" href="<?= route_to('user.my.vote') ?>">Mi Voto</a>".
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php else : ?>
+        <div class="row" style="justify-content: center;">
+            <!-- Candidate 1 -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-30">
+                <div class="card-box" style="padding: 2.5em 0.2em 2em 0.2em;">
+                    <div class="text-center" style="user-select: none;">
+                        <input type="radio" name="radio_candidate" id="radio_candidate_1" class="hide-box" value="1">
+                        <label for="radio_candidate_1" class="label-radio">
+                            <div class="profile-photo">
+                                <a href="javascript:;" onclick="event.preventDefault(); document.getElementById('user_profile_file_1').click();" class="edit-avatar" style="display: none;"><i class="fa fa-pencil"></i></a>
+                                <input type="file" name="user_profile_file_1" id="user_profile_file_1" class="d-none" style="opacity: 0;">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <img src="/images/users/vote-icon.png" alt="" class="avatar-photo ci-avatar-photo" />
+                                <?php endif; ?>
+                            </div>
+                            <h5 class="text-center h5 mb-0 ci-user-name">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <?= get_candidates()[0]->name ?>
+                                <?php endif; ?>
+                            </h5>
+                            <p class="text-center text-muted font-14 ci-user-number">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <?= 'Lista N° 1 Inscrita' ?>
+                                <?php endif; ?>
+                            </p>
+                        </label>
+                        <div style="padding: 2em 1em 1em 1em;">
+                            <a href="" class="btn btn-info btn-sm candidate_details_btn" role="button" data-candidate="<?= get_candidates()[0]->candidate_number ?>" style="padding: 0.8em 1em; font-size: 12pt;">
+                                <i class="icon-copy fa fa-eye" aria-hidden="true"></i>&ensp;Ver integrantes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Candidate 2 -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-30">
+                <div class="card-box" style="padding: 2.5em 0.2em 2em 0.2em;">
+                    <div class="text-center" style="user-select: none;">
+                        <input type="radio" name="radio_candidate" id="radio_candidate_2" class="hide-box" value="2">
+                        <label for="radio_candidate_2" class="label-radio">
+                            <div class="profile-photo">
+                                <a href="javascript:;" onclick="event.preventDefault(); document.getElementById('user_profile_file_2').click();" class="edit-avatar" style="display: none;"><i class="fa fa-pencil"></i></a>
+                                <input type="file" name="user_profile_file_2" id="user_profile_file_2" class="d-none" style="opacity: 0;">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <img src="/images/users/vote-icon.png" alt="" class="avatar-photo ci-avatar-photo" />
+                                <?php endif; ?>
+                            </div>
+                            <h5 class="text-center h5 mb-0 ci-user-name">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <?= get_candidates()[1]->name ?>
+                                <?php endif; ?>
+                            </h5>
+                            <p class="text-center text-muted font-14 ci-user-number">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <?= 'Lista N° 2 Inscrita' ?>
+                                <?php endif; ?>
+                            </p>
+                        </label>
+                        <div style="padding: 2em 1em 1em 1em;">
+                            <a href="" class="btn btn-info btn-sm candidate_details_btn" role="button" data-candidate="<?= get_candidates()[1]->candidate_number ?>" style="padding: 0.8em 1em; font-size: 12pt;">
+                                <i class="icon-copy fa fa-eye" aria-hidden="true"></i>&ensp;Ver integrantes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Candidate 3 -->
+            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-30">
+                <div class="card-box" style="padding: 2.5em 0.2em 2em 0.2em;">
+                    <div class="text-center" style="user-select: none;">
+                        <input type="radio" name="radio_candidate" id="radio_candidate_3" class="hide-box" value="3">
+                        <label for="radio_candidate_3" class="label-radio">
+                            <div class="profile-photo">
+                                <a href="javascript:;" onclick="event.preventDefault(); document.getElementById('user_profile_file_3').click();" class="edit-avatar" style="display: none;"><i class="fa fa-pencil"></i></a>
+                                <input type="file" name="user_profile_file_3" id="user_profile_file_3" class="d-none" style="opacity: 0;">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <img src="/images/users/vote-icon.png" alt="" class="avatar-photo ci-avatar-photo" />
+                                <?php endif; ?>
+                            </div>
+                            <h5 class="text-center h5 mb-0 ci-user-name">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <?= get_candidates()[2]->name ?>
+                                <?php endif; ?>
+                            </h5>
+                            <p class="text-center text-muted font-14 ci-user-number">
+                                <?php if (!empty(get_voter())) : ?>
+                                    <?= 'Voto en blanco' ?>
+                                <?php endif; ?>
+                            </p>
+                        </label>
+                        <div style="padding: 2em 1em 1em 1em;">
+                            <button class="btn btn-info btn-sm candidate_blank_btn" data-candidate="<?= get_candidates()[2]->candidate_number ?>" style="padding: 0.8em 1em; font-size: 12pt; pointer-events: none;" disabled>
+                                <i class="icon-copy fa fa-eye" aria-hidden="true"></i>&ensp;Ver integrantes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-sm-12 col-md-12 mb-30">
+                <div class="card card-box text-center">
+                    <div class="card-body">
+                        <p class="card-text">
+                            Verifique su elección antes de continuar.
+                        </p>
+                        <a href="" class="btn btn-primary" role="button" id="cast_vote_btn" style="font-size: 14pt; padding: 1em 2em 1em 2em;">Registrar Voto</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+<?php else : ?>
     <div class="row clearfix">
         <div class="col-md-12 col-sm-12 mb-30">
-            <div class="card text-white bg-success card-box">
-                <div class="card-header">¡Felicidades!</div>
+            <div class="card text-white bg-danger card-box">
+                <div class="card-header">¡Aviso importante!</div>
                 <div class="card-body">
-                    <h5 class="card-title text-white">Voto registrado correctamente</h5>
+                    <h5 class="card-title text-white">La votación aún no ha iniciado</h5>
                     <p class="card-text">
-                        Para mayor información sobre tu voto, ingresa al enlace "<a class="card-text vote-href" href="<?= route_to('user.my.vote') ?>">Mi Voto</a>".
+                        El proceso electoral comenzará mañana. Mientras tanto, puedes revisar la "<a class="card-text vote-href" href="/files/manual.pdf" target="_blank" rel="noopener noreferrer">Guía Electoral</a>" para conocer cómo emitir tu voto.
                     </p>
-                </div>
-            </div>
-        </div>
-    </div>
-<?php else : ?>
-    <div class="row" style="justify-content: center;">
-        <!-- Candidate 1 -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-30">
-            <div class="card-box" style="padding: 2.5em 0.2em 2em 0.2em;">
-                <div class="text-center" style="user-select: none;">
-                    <input type="radio" name="radio_candidate" id="radio_candidate_1" class="hide-box" value="1">
-                    <label for="radio_candidate_1" class="label-radio">
-                        <div class="profile-photo">
-                            <a href="javascript:;" onclick="event.preventDefault(); document.getElementById('user_profile_file_1').click();" class="edit-avatar" style="display: none;"><i class="fa fa-pencil"></i></a>
-                            <input type="file" name="user_profile_file_1" id="user_profile_file_1" class="d-none" style="opacity: 0;">
-                            <?php if (!empty(get_voter())) : ?>
-                                <img src="/images/users/vote-icon.png" alt="" class="avatar-photo ci-avatar-photo" />
-                            <?php endif; ?>
-                        </div>
-                        <h5 class="text-center h5 mb-0 ci-user-name">
-                            <?php if (!empty(get_voter())) : ?>
-                                <?= get_candidates()[0]->name ?>
-                            <?php endif; ?>
-                        </h5>
-                        <p class="text-center text-muted font-14 ci-user-number">
-                            <?php if (!empty(get_voter())) : ?>
-                                <?= 'Lista N° 1 Inscrita' ?>
-                            <?php endif; ?>
-                        </p>
-                    </label>
-                    <div style="padding: 2em 1em 1em 1em;">
-                        <a href="" class="btn btn-info btn-sm candidate_details_btn" role="button" data-candidate="<?= get_candidates()[0]->candidate_number ?>" style="padding: 0.8em 1em; font-size: 12pt;">
-                            <i class="icon-copy fa fa-eye" aria-hidden="true"></i>&ensp;Ver integrantes
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Candidate 2 -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-30">
-            <div class="card-box" style="padding: 2.5em 0.2em 2em 0.2em;">
-                <div class="text-center" style="user-select: none;">
-                    <input type="radio" name="radio_candidate" id="radio_candidate_2" class="hide-box" value="2">
-                    <label for="radio_candidate_2" class="label-radio">
-                        <div class="profile-photo">
-                            <a href="javascript:;" onclick="event.preventDefault(); document.getElementById('user_profile_file_2').click();" class="edit-avatar" style="display: none;"><i class="fa fa-pencil"></i></a>
-                            <input type="file" name="user_profile_file_2" id="user_profile_file_2" class="d-none" style="opacity: 0;">
-                            <?php if (!empty(get_voter())) : ?>
-                                <img src="/images/users/vote-icon.png" alt="" class="avatar-photo ci-avatar-photo" />
-                            <?php endif; ?>
-                        </div>
-                        <h5 class="text-center h5 mb-0 ci-user-name">
-                            <?php if (!empty(get_voter())) : ?>
-                                <?= get_candidates()[1]->name ?>
-                            <?php endif; ?>
-                        </h5>
-                        <p class="text-center text-muted font-14 ci-user-number">
-                            <?php if (!empty(get_voter())) : ?>
-                                <?= 'Lista N° 2 Inscrita' ?>
-                            <?php endif; ?>
-                        </p>
-                    </label>
-                    <div style="padding: 2em 1em 1em 1em;">
-                        <a href="" class="btn btn-info btn-sm candidate_details_btn" role="button" data-candidate="<?= get_candidates()[1]->candidate_number ?>" style="padding: 0.8em 1em; font-size: 12pt;">
-                            <i class="icon-copy fa fa-eye" aria-hidden="true"></i>&ensp;Ver integrantes
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Candidate 3 -->
-        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-30">
-            <div class="card-box" style="padding: 2.5em 0.2em 2em 0.2em;">
-                <div class="text-center" style="user-select: none;">
-                    <input type="radio" name="radio_candidate" id="radio_candidate_3" class="hide-box" value="3">
-                    <label for="radio_candidate_3" class="label-radio">
-                        <div class="profile-photo">
-                            <a href="javascript:;" onclick="event.preventDefault(); document.getElementById('user_profile_file_3').click();" class="edit-avatar" style="display: none;"><i class="fa fa-pencil"></i></a>
-                            <input type="file" name="user_profile_file_3" id="user_profile_file_3" class="d-none" style="opacity: 0;">
-                            <?php if (!empty(get_voter())) : ?>
-                                <img src="/images/users/vote-icon.png" alt="" class="avatar-photo ci-avatar-photo" />
-                            <?php endif; ?>
-                        </div>
-                        <h5 class="text-center h5 mb-0 ci-user-name">
-                            <?php if (!empty(get_voter())) : ?>
-                                <?= get_candidates()[2]->name ?>
-                            <?php endif; ?>
-                        </h5>
-                        <p class="text-center text-muted font-14 ci-user-number">
-                            <?php if (!empty(get_voter())) : ?>
-                                <?= 'Voto en blanco' ?>
-                            <?php endif; ?>
-                        </p>
-                    </label>
-                    <div style="padding: 2em 1em 1em 1em;">
-                        <button class="btn btn-info btn-sm candidate_blank_btn" data-candidate="<?= get_candidates()[2]->candidate_number ?>" style="padding: 0.8em 1em; font-size: 12pt; pointer-events: none;" disabled>
-                            <i class="icon-copy fa fa-eye" aria-hidden="true"></i>&ensp;Ver integrantes
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row clearfix">
-        <div class="col-sm-12 col-md-12 mb-30">
-            <div class="card card-box text-center">
-                <div class="card-body">
-                    <p class="card-text">
-                        Verifique su elección antes de continuar.
-                    </p>
-                    <a href="" class="btn btn-primary" role="button" id="cast_vote_btn" style="font-size: 14pt; padding: 1em 2em 1em 2em;">Registrar Voto</a>
                 </div>
             </div>
         </div>

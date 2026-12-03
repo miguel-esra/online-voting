@@ -35,7 +35,7 @@
                             <tr role="row">
                                 <th scope="col" width="8%">#</th>
                                 <th scope="col">Nombre</th>
-                                <th scope="col">DNI</th>
+                                <th scope="col">Escalafón</th>
                                 <th scope="col" width="14%">Estado</th>
                                 <th scope="col" width="14%">Participación</th>
                             </tr>

@@ -3,6 +3,7 @@
 use App\Libraries\CIAuth;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\BaseResult;
+use CodeIgniter\I18n\Time;
 use App\Models\Candidate;
 use App\Models\User;
 use App\Models\Voter;
@@ -199,5 +200,15 @@ if (!function_exists('ImageToDataUrl')) {
             throw new Exception('File not readable or empty.');
 
         return "data:{$mime};base64," . base64_encode($raw_data);
+    }
+}
+
+if (!function_exists('voting_has_started')) {
+    function voting_has_started(): bool
+    {
+        $startTime      = Time::create(2026, 12, 4, 0, 0, 0, 'America/Lima');
+        $currentTime    = Time::now('America/Lima');
+
+        return $currentTime->getTimestamp() >= $startTime->getTimestamp();
     }
 }
